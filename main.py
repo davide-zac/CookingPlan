@@ -42,6 +42,6 @@ async def health_check() -> dict:
     }
 
 if __name__ == "__main__":
-    # Avvio di Uvicorn per sviluppo locale (Fattore VIII)
+    # Avvio di Uvicorn per sviluppo locale. Puntiamo a "main:app" per evitare collisioni con la cartella "app"
     logger.info("Avvio del server di sviluppo locale con Uvicorn...")
-    uvicorn.run("app:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)

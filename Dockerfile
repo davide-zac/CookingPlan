@@ -38,6 +38,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 COPY --from=builder /opt/venv /opt/venv
 
 # Copia esclusiva del codice dell'applicazione
+COPY main.py .
 COPY app/ ./app
 
 # Creazione di un utente e gruppo di sistema non-root per motivi di sicurezza
@@ -52,4 +53,4 @@ USER appuser
 EXPOSE 8000
 
 # Comando di avvio del server asincrono Uvicorn
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
