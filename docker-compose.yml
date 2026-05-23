@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cooking_plan_api
+    ports:
+      - "8000:8000"
+    # Carica le configurazioni direttamente dal file .env (Fattore III)
+    env_file:
+      - .env
+    environment:
+      # Forza l'URL di Ollama a puntare al container ollama all'interno della rete Docker
+      - OLLAMA_BASE_URL=http://ollama:11434
+    depends_on:
+      - ollama
+    networks:
+      - cooking_plan_network
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: cooking_plan_ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      # Consente di persistere i modelli scaricati (es. llama3:8b) evitando di riscaricarli al riavvio
+      - ollama_data:/root/.ollama
+    networks:
+      - cooking_plan_network
+    # Abilitazione opzionale della GPU NVIDIA se disponibile tramite NVIDIA Container Toolkit
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    restart: unless-stopped
+
+networks:
+  cooking_plan_network:
+    driver: bridge
+
+volumes:
+  ollama_data:
+    driver: local
